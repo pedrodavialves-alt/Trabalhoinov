@@ -1,0 +1,197 @@
+import random
+
+elementos = {
+    "1": "fogo",
+    "2": "agua",
+    "3": "planta"
+}
+
+vantagens = {
+    "fogo": "planta",
+    "agua": "fogo",
+    "planta": "agua"
+}
+
+
+def calcular_dano(base, atacante_elem, defensor_elem):
+    if vantagens[atacante_elem] == defensor_elem:
+        print("ataque efetivo!")
+        return int(base * 1.5)
+    elif vantagens[defensor_elem] == atacante_elem:
+        print("ataque não eficaz")
+        return int(base * 0.5)
+    else:
+        print("ataque normal")
+        return base
+
+
+def escolher_melhor_ataque(lista_ataques, elemento_alvo):
+    maior_dano = -1
+    melhor_ataque = None
+    for nome, dano_base, tipo in lista_ataques:
+        dano = calcular_dano(dano_base, tipo, elemento_alvo)
+        if dano > maior_dano:
+            maior_dano = dano
+            melhor_ataque = (nome, dano_base, tipo)
+    return melhor_ataque
+
+
+def ataques_personagem(nome, atacante_elem, jogador_vida, inimigo_vida, ataques, velocidade_jogador, velocidade_inimigo):
+    while True:
+        print(f"\n =========")
+        print(f"elemento: {atacante_elem}")
+        print(f"Sua vida: {jogador_vida}/100")
+        print(f"Vida do inimigo: {inimigo_vida}/100")
+        print(f"sua velocidade: {velocidade_jogador}")
+        print(f"velocidade inimiga: {velocidade_inimigo}")
+        print("\nataques:")
+        for i, (ataque_nome, dano_base, tipo_ataque) in enumerate(ataques, 1):
+            print(f"{i} - {ataque_nome}, (-{dano_base}, tipo: {tipo_ataque})")
+        print("0 - Sair")
+        escolha = input("escolha seu ataque: ")
+
+        if escolha == "0":
+            print("Você fugiu da batalha.")
+            break
+
+        if not escolha.isdigit() or int(escolha) < 1 or int(escolha) > len(ataques):
+            print("Opção inválida.")
+            continue
+
+        index = int(escolha) - 1
+        ataque_nome, dano_base, tipo_ataque = ataques[index]
+
+        turno_jogador_primeiro = True
+        if velocidade_inimigo > velocidade_jogador:
+            turno_jogador_primeiro = False
+        elif velocidade_inimigo == velocidade_jogador:
+            turno_jogador_primeiro = random.choice([True, False])
+
+        if turno_jogador_primeiro:
+            # Jogador ataca
+            print(f"\nVocê usou {ataque_nome}!")
+            dano_real = calcular_dano(dano_base, tipo_ataque, elementos[inimigo_personagem])
+            inimigo_vida -= dano_real
+            print(f"Inimigo sofreu {dano_real} de dano!")
+
+            if inimigo_vida <= 0:
+                print("🎉 Você venceu! O inimigo foi derrotado!")
+                break
+
+            # Inimigo ataca
+            ataque_inimigo_nome, ataque_inimigo_dano_base, tipo_ataque_inimigo = escolher_melhor_ataque(ataques_inimigo, atacante_elem)
+            print(f"O inimigo usou {ataque_inimigo_nome}!")
+            dano_inimigo = calcular_dano(ataque_inimigo_dano_base, tipo_ataque_inimigo, atacante_elem)
+            jogador_vida -= dano_inimigo
+            print(f"O inimigo causou {dano_inimigo} de dano!")
+
+            if jogador_vida <= 0:
+                print("💀 Você foi derrotado pelo inimigo...")
+                break
+
+        else:
+            # Inimigo ataca primeiro
+            ataque_inimigo_nome, ataque_inimigo_dano_base, tipo_ataque_inimigo = escolher_melhor_ataque(ataques_inimigo, atacante_elem)
+            print(f"O inimigo usou {ataque_inimigo_nome}!")
+            dano_inimigo = calcular_dano(ataque_inimigo_dano_base, tipo_ataque_inimigo, atacante_elem)
+            jogador_vida -= dano_inimigo
+            print(f"O inimigo causou {dano_inimigo} de dano!")
+
+            if jogador_vida <= 0:
+                print("💀 Você foi derrotado pelo inimigo...")
+                break
+
+            # Jogador ataca
+            print(f"\nVocê usou {ataque_nome}!")
+            dano_real = calcular_dano(dano_base, tipo_ataque, elementos[inimigo_personagem])
+            inimigo_vida -= dano_real
+            print(f"Inimigo sofreu {dano_real} de dano!")
+
+            if inimigo_vida <= 0:
+                print("🎉 Você venceu! O inimigo foi derrotado!")
+                break
+
+
+def main():
+    global inimigo_personagem, ataques_inimigo
+
+    jogador_vida = 100
+    inimigo_vida = 100
+
+    velocidades = {
+        "1": 60,
+        "2": 70,
+        "3": 80
+    }
+
+    print("=== Escolha seu personagem ===")
+    print("1 - Guerreiro 🗡 (Fogo)")
+    print("2 - Mago 🪄 (Água)")
+    print("3 - Arqueiro 🏹 (Planta)")
+
+    jogador_personagem = input("Digite o número do seu personagem: ")
+    if jogador_personagem not in ["1", "2", "3"]:
+        print("opção invalida.")
+        return
+
+    inimigo_personagem = random.choice(["1", "2", "3"])
+    print(f"\nUm inimigo aleatório apareceu: {['Guerreiro 🗡', 'Mago 🪄', 'Arqueiro 🏹'][int(inimigo_personagem) - 1]}!")
+
+    velocidade_jogador = velocidades[jogador_personagem]
+    velocidade_inimigo = velocidades[inimigo_personagem]
+
+    ataques_jogador = []
+    if jogador_personagem == "1":
+        nome = "fogarel"
+        atacante_elem = "fogo"
+        ataques_jogador = [
+            ("foice do fogarel", 30, "fogo"),
+            ("folha da arvore", 20, "planta"),
+            ("strong punch", 10, "agua")
+        ]
+
+    elif jogador_personagem == "2":
+        nome = "dobrador de agua"
+        atacante_elem = "agua"
+        ataques_jogador = [
+            ("water shuriken", 30, "agua"),
+            ("strong punch", 20, "planta"),
+            ("blaze", 10, "fogo")
+        ]
+
+    else:
+        nome = "amazonas"
+        atacante_elem = "planta"
+        ataques_jogador = [
+            ("poisonous leaf", 30, "planta"),
+            ("strong punch", 20, "fogo"),
+            ("booble", 10, "agua")
+        ]
+
+    if inimigo_personagem == "1":
+        ataques_inimigo = [
+            ("foice do fogarel", 30, "fogo"),
+            ("strong punch", 20, "agua"),
+            ("folha de arvore", 10, "planta")
+        ]
+
+    elif inimigo_personagem == "2":
+        ataques_inimigo = [
+            ("water shuriken", 30, "agua"),
+            ("strong punch", 20, "planta"),
+            ("blaze", 10, "fogo")
+        ]
+
+    else:
+        ataques_inimigo = [
+            ("poisonous leaf", 30, "planta"),
+            ("strong punch", 20, "fogo"),
+            ("booble", 10, "agua")
+        ]
+
+    print(f"\nVocê escolheu: {nome} (Elemento: {atacante_elem})print(f"Inimigo é: {['Guerreiro','Mago','Arqueiro'][int(inimigo_personagem)-1]} (Elemento: {elementos[inimigo_personagem]})")
+
+ataques_personagem(nome, atacante_elem, jogador_vida, inimigo_vida, ataques_jogador, velocidade_jogador, velocidade_inimigo)
+
+
+main()
